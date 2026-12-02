@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizzadeeg">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Pizzadeeg Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby tool, calm and plain
+   IDEA a prep sheet: start, three rises, bake; every row shows its clock times and can be nudged
+   PICTURE the plan itself: rows with temperature badges, from-to times and plus/minus controls
+   COLOUR white ground, tomato red header, ice blue fridge, peach room temperature, basil green ok
+   TYPE Inter only, moderate weights
+   LAYOUT one column: style, plan, recipe, steps, more settings */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1916,#f1ebe4);--mute:light-dark(#6a615a,#ada298);--red:light-dark(#c8102e,#e0394f);--band:light-dark(#c8102e,#8f0b21);--basil:light-dark(#2f7a40,#6fb37c);--amber:light-dark(#b87800,#e0a030);--panel:light-dark(#f6f3ef,#211b18);--edge:light-dark(#d9d2ca,#3d342f);--warm:light-dark(#ffe2cf,#4f3020);--warmi:light-dark(#9a4b17,#f2b48a);--cold:light-dark(#d9edf7,#1b3e50);--coldi:light-dark(#1f5a7a,#9fd2ec);--over:light-dark(#f6c9cc,#5a2228);--warn:light-dark(#fff1d6,#3a2c14);--young:light-dark(#e9e3c6,#4a4526);--bad:light-dark(#ffe0e0,#4a1a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.2;margin:0}
+.top{background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 0 max(5vw,16px,env(safe-area-inset-left,0px))}
+.top h1{font-size:26px;margin-bottom:12px}
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;font:500 15px Inter,sans-serif;border:0;background:transparent;color:#fff;padding:11px 14px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+.chip:hover{background:rgba(255,255,255,.14)}
+.chip[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--basil);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,16px)}
+.intro{display:grid;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:center;padding-top:18px}
+.intro .pic{position:relative;aspect-ratio:1/1.08;width:100%}
+.intro svg{position:absolute;inset:0;width:100%;height:100%}
+.intro h2{font-size:20px}
+.intro p{margin:4px 0 0;font-size:15px}
+@media(max-width:560px){.intro{grid-template-columns:90px minmax(0,1fr);gap:14px}.intro p{font-size:14px}}
+.card{background:var(--panel);border-radius:16px;padding:16px;margin-top:18px}
+.card>h2{font-size:18px;margin:2px 2px 12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:500 15px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.box{background:var(--bg);border-radius:14px;padding:12px 14px}
+.box+.box{margin-top:10px}
+.rowh{display:flex;align-items:center;gap:12px}
+.rowh .t{flex:1;min-width:0}
+.rowh b{display:block;font-weight:600;font-size:16px}
+.rowh small{display:block;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600}
+.ic.w{background:var(--warm);color:var(--warmi)}.ic.c{background:var(--cold);color:var(--coldi)}.ic.n{background:var(--panel);color:var(--ink)}
+.stp{flex:none;display:flex;align-items:center;background:var(--panel);border-radius:22px}
+.stp button{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer;border-radius:50%}
+.stp button:hover{background:var(--edge)}
+.stp output{min-width:4.6em;text-align:center;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.phase.cold{background:var(--cold)}
+.phase.cold .stp{background:var(--bg)}
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.day{flex:none;width:54px;padding:6px 0;border-radius:12px;border:0;background:var(--panel);color:var(--ink);cursor:pointer;font:500 13px Inter,sans-serif;text-align:center;line-height:1.2}
+.day b{display:block;font-size:19px;font-weight:600}
+.day[aria-pressed=true]{background:var(--basil);color:#fff}
+.day.dim{opacity:.4}
+.tline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pin{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;min-height:44px;cursor:pointer}
+.pin input{width:22px;height:22px;accent-color:var(--basil);margin:0}
+.box.pinned{box-shadow:inset 0 0 0 2px var(--basil)}
+input[type=range]:disabled{opacity:.35;cursor:default}
+.stp button:disabled{opacity:.3;cursor:default}
+.nowb{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);cursor:pointer}
+.nowb[aria-pressed=true]{border-color:var(--basil);color:var(--basil);box-shadow:inset 0 0 0 1px var(--basil)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:4px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--trk,var(--edge))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--trk,var(--edge))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--bg);border:3px solid var(--coldi);margin-top:-8px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--coldi)}
+.sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 2px 0;font-size:15px}
+.sum .ok{color:var(--basil);font-weight:600}.sum .mid{color:var(--amber);font-weight:600}.sum .hi{color:var(--red);font-weight:600}
+.lane{position:relative;display:flex;height:12px;border-radius:6px;margin-top:10px;background:var(--bg)}
+.lane>div:first-child{border-radius:6px 0 0 6px}.lane>div:nth-child(4){border-radius:0 6px 6px 0}
+.mark{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.laneL{display:grid;grid-template-columns:45.8% 25% 12.5% 1fr;font-size:13px;color:var(--mute);margin-top:4px}
+.sum .young{color:var(--amber);font-weight:600}
+.hints li.young{background:var(--warn)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:3px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.figs div{background:var(--bg);border-radius:12px;padding:9px 12px}
+.figs .k{font-size:13px;color:var(--mute)}
+.figs .v{font-size:18px;font-weight:600;white-space:nowrap}
+.figs .s{font-size:13px;color:var(--mute)}
+.figs .ok .v{color:var(--basil)}
+@media(max-width:480px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hints{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.hints:empty{display:none}
+.hints li{background:var(--warn);border-radius:10px;padding:9px 12px;font-size:15px}
+.hints li.bad{background:var(--bad)}
+.fix{margin-top:8px;font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.slh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:14px}
+.slh label{font-weight:500}
+.slh output{font-weight:600}
+.slh small{color:var(--mute);font-weight:400}
+#hyd::-webkit-slider-thumb,.red::-webkit-slider-thumb{border-color:var(--red)}#hyd::-moz-range-thumb,.red::-moz-range-thumb{border-color:var(--red)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{padding:7px 8px}
+tbody tr:nth-child(odd) td{background:var(--bg)}
+td:first-child{border-radius:8px 0 0 8px;width:36px}td:last-child{border-radius:0 8px 8px 0}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:600;background:transparent}
+tr.done td{color:var(--mute);text-decoration:line-through}
+td input{width:22px;height:22px;accent-color:var(--basil);vertical-align:middle;margin:0}
+.help{font-size:14px;color:var(--mute);margin:8px 2px 0}
+.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:12px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:0 14px;padding:8px 2px}
+.steps time{font-size:18px;font-weight:600;white-space:nowrap;color:var(--red)}
+.steps .d{grid-column:1;font-size:13px;color:var(--mute);white-space:nowrap}
+.steps .tx{grid-row:1/3;grid-column:2}
+.steps b{display:block;font-weight:600}
+.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.badge{display:inline-block;font-size:12px;font-weight:600;background:var(--red);color:#fff;border-radius:10px;padding:0 8px;margin-left:8px;vertical-align:2px}
+details.card summary{cursor:pointer;font-weight:600;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:12px}
+.grid label{display:block;font-size:14px;font-weight:500;color:var(--mute)}
+.grid input,.grid select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:9px 10px;min-height:44px}
+footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-width:760px;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pizzadeeg Planner</h1>
+  <nav class="chips" id="chips" aria-label="Pizzastijl"></nav>
+</header>
+
+<div class="wrap">
+  <section class="intro" aria-live="polite"><div class="pic"><svg id="pz" role="img" aria-label="Illustratie van de pizzastijl"></svg></div><div><h2 id="sname"></h2><p id="sdesc"></p></div></section>
+
+  <section class="card" aria-label="Plan">
+    <h2>Plan</h2>
+    <div class="box" id="boxS">
+      <div class="rowh"><div class="ic n" aria-hidden="true">▶</div><div class="t"><b>Begin met kneden</b><small id="startT"></small></div><button class="nowb" id="nowBtn" type="button">Nu</button></div>
+      <div class="days" id="sDays" aria-label="Dag waarop je begint"></div>
+      <div class="tline"><label class="pin"><input type="checkbox" id="pinS"> Vastzetten</label><div class="stp"><button type="button" data-a="start" data-d="-15" aria-label="Kwartier eerder">−</button><output id="startV"></output><button type="button" data-a="start" data-d="15" aria-label="Kwartier later">+</button></div></div>
+    </div>
+
+    <div class="box phase"><div class="rowh"><div class="ic w" id="iB"></div><div class="t"><b>Rijzen voor de koelkast</b><small id="bT"></small></div><div class="stp"><button type="button" data-a="bulk" data-d="-0.25" aria-label="Korter">−</button><output id="bV"></output><button type="button" data-a="bulk" data-d="0.25" aria-label="Langer">+</button></div></div></div>
+
+    <div class="box phase cold"><div class="rowh"><div class="ic c" id="iC"></div><div class="t"><b id="cName">Bollen in de koelkast</b><small id="cT"></small></div><div class="stp"><button type="button" data-a="cold" data-d="-1" aria-label="Uur korter">−</button><output id="cV"></output><button type="button" data-a="cold" data-d="1" aria-label="Uur langer">+</button></div></div>
+      <input id="coldR" type="range" min="0" step="0.5" aria-label="Uren in de koelkast"><p class="help" id="cNote" style="margin:2px 0 0"></p></div>
+
+    <div class="box phase"><div class="rowh"><div class="ic w" id="iP"></div><div class="t"><b>Op temperatuur komen</b><small id="pT"></small></div><div class="stp"><button type="button" data-a="proof" data-d="-0.5" aria-label="Korter">−</button><output id="pV"></output><button type="button" data-a="proof" data-d="0.5" aria-label="Langer">+</button></div></div></div>
+
+    <div class="box" id="boxE">
+      <div class="rowh"><div class="ic n" aria-hidden="true">◉</div><div class="t"><b>Eerste pizza de oven in</b><small id="bakeT"></small></div></div>
+      <div class="days" id="eDays" aria-label="Bakdag"></div>
+      <div class="tline"><label class="pin"><input type="checkbox" id="pinE"> Vastzetten</label><div class="stp"><button type="button" data-a="bake" data-d="-15" aria-label="Kwartier eerder">−</button><output id="bakeV"></output><button type="button" data-a="bake" data-d="15" aria-label="Kwartier later">+</button></div></div>
+    </div>
+
+    <div class="sum"><span id="totT"></span><span id="totV"></span></div>
+    <div class="lane" id="lane"></div>
+    <div class="laneL" id="laneL"></div><p class="help" id="laneMax" style="margin:2px 2px 0"></p>
+    <div class="figs" id="figs"></div>
+    <ul class="hints" id="hints"></ul>
+  </section>
+
+  <section class="card" aria-label="Recept">
+    <h2>Recept</h2>
+    <div class="grid" style="margin-top:0">
+      <label>Meel 1<select id="f1"></select></label>
+      <label>Meel 2<select id="f2"></select></label>
+    </div>
+    <div id="mixBox"><div class="slh"><label for="mix">Verhouding</label><output id="mixV"></output></div><input id="mix" type="range" min="10" max="90" step="5" class="red"></div>
+    <p class="help" id="flourInfo"></p>
+    <div class="box" style="margin-top:12px">
+      <div class="rowh"><div class="t"><b>Pizza's</b></div><div class="stp"><button type="button" data-a="count" data-d="-1" aria-label="Minder">−</button><output id="countV"></output><button type="button" data-a="count" data-d="1" aria-label="Meer">+</button></div></div>
+    </div>
+    <div class="box"><div class="rowh"><div class="t"><b>Gewicht per bal</b></div><div class="stp"><button type="button" data-a="ball" data-d="-10" aria-label="Lichter">−</button><output id="ballV"></output><button type="button" data-a="ball" data-d="10" aria-label="Zwaarder">+</button></div></div></div>
+    <div class="box"><div class="rowh"><div class="t"><b>Keuken</b></div><div class="stp"><button type="button" data-a="room" data-d="-0.5" aria-label="Kouder">−</button><output id="roomV"></output><button type="button" data-a="room" data-d="0.5" aria-label="Warmer">+</button></div></div></div>
+    <div class="slh"><label for="hyd">Hydratatie</label><output id="hydV"></output></div>
+    <input id="hyd" type="range" min="55" max="80" step="1">
+    <div class="slh"><label for="water">Watertemperatuur</label><output id="waterV"></output></div>
+    <input id="water" type="range" min="2" max="35" step="1" class="red">
+    <div class="pills" id="yts" style="margin-top:8px"><button class="pill" type="button" data-y="fresh">Verse gist</button><button class="pill" type="button" data-y="idy">Instant droog</button></div>
+    <table><tbody id="tbl"></tbody></table>
+    <p class="help" id="yhelp"></p>
+    <button class="btn" id="copy" type="button">Kopieer recept en planning</button>
+  </section>
+
+  <section class="card" aria-label="Stappen">
+    <h2>Stappen</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <details class="card">
+    <summary>Meer instellingen</summary>
+    <div class="grid">
+      <label>Koelkast gemeten, °C<input id="fridge" type="number" min="1" max="10" step="0.5"></label>
+      <label>Kneden<select id="mixer"><option value="3">Met de hand</option><option value="9">Keukenmachine, kort</option><option value="13">Keukenmachine, 15 min of langer</option><option value="14">Spiraalkneder</option></select></label>
+      <label>Zout, %<input id="salt" type="number" min="0" max="4" step="0.1"></label>
+      <label>Olie, %<input id="oil" type="number" min="0" max="10" step="0.5"></label>
+      <label>Suiker, %<input id="sugar" type="number" min="0" max="5" step="0.5"></label>
+      <label>Marge restjes, %<input id="waste" type="number" min="0" max="10" step="1"></label>
+      <label>Gistcorrectie, %<input id="cal" type="number" min="-50" max="50" step="5"></label>
+      <label>Opbollen<select id="pre"><option value="1">Vóór de koelkast</option><option value="0">Na de koelkast</option></select></label>
+      <label>Oven<select id="oven"><option value="arc">Gozney Arc XL</option><option value="home">Thuisoven</option></select></label>
+    </div>
+    <button class="btn" id="reset" type="button" style="background:var(--bg);color:var(--ink)">Standaard voor deze stijl</button>
+  </details>
+</div>
+<footer>Wat je vastzet, blijft staan; de andere kant schuift mee. Staan begin en bakken allebei vast, dan volgt de koelkasttijd daaruit. De grens per bloem volgt de vuistregel dat de maximale totale rijstijd meegroeit met de W-waarde. De gist is een schatting: gebruik je eerste bak om te ijken. Instellingen worden in deze browser onthouden.</footer>
+
+<script>
+{
+const STY={
+ nap:{n:'Napoletana',hyd:64,salt:3,oil:0,sugar:0,ball:250,tf:.38,bulk:1,proof:3,range:[58,66],
+  d:'De klassieker uit Napels. Zacht, soepel deeg met een luchtige rand vol zwarte vlekjes en een dun, wat nat midden. Alleen bloem, water, zout en gist, in 60 tot 90 seconden gebakken op een heel hete steen.',
+  arc:'Steen 420 tot 450 °C, 60 tot 90 seconden. Draai na 20 tot 30 seconden.',home:'Steen of staal op de hoogste stand, grill aan, 4 tot 6 minuten.',
+  look:{crust:'#e9b877',rim:.17,rimH:.55,char:22,sauce:.9,cheese:7,basil:5,melt:0,pep:0,mid:.06}},
+ cla:{n:'Classica',hyd:62,salt:2.8,oil:2,sugar:0,ball:230,tf:.33,bulk:1,proof:2.5,range:[58,65],
+  d:'De Italiaanse pizzeria-pizza. Dunner en steviger dan Napoletana, met een kleine rand en een knapperige bodem die niet slap wordt. Een beetje olie in het deeg, gebakken op 300 tot 350 °C.',
+  arc:'Steen 320 tot 360 °C, vlam middel, 2 tot 3 minuten.',home:'Steen of staal 280 tot 300 °C, 4 tot 5 minuten.',
+  look:{crust:'#d9a35c',rim:.08,rimH:.3,char:8,sauce:.85,cheese:14,basil:3,melt:0,pep:0,mid:.05}},
+ can:{n:'Contemporanea',hyd:70,salt:3,oil:0,sugar:0,ball:270,tf:.42,bulk:1,proof:3,range:[66,75],
+  d:'De moderne Napolitaanse variant, ook canotto genoemd. Meer water en een langere rijs geven een hoge, holle rand als een opblaasbootje. Lichter en luchtiger, met een dunne krokante korst om de rand.',
+  arc:'Steen 400 tot 430 °C, ongeveer 90 seconden.',home:'Lastig in een thuisoven: de rand droogt uit voor hij opblaast.',
+  look:{crust:'#eec083',rim:.25,rimH:1,char:28,sauce:.9,cheese:6,basil:6,melt:0,pep:0,mid:.06}},
+ ny:{n:'New York',hyd:63,salt:2,oil:2.5,sugar:2,ball:330,tf:.34,bulk:.5,proof:2.5,range:[58,66],
+  d:'Grote, dunne pizza die je per punt dubbelvouwt. Stevig en kauwbaar deeg met olie en suiker, gebakken op lagere temperatuur, zodat de bodem goudbruin wordt en de kaas helemaal doorsmelt.',
+  arc:'Steen 300 tot 330 °C, vlam laag, 4 tot 5 minuten.',home:'Staal 275 tot 300 °C, 6 tot 8 minuten.',
+  look:{crust:'#cf9450',rim:.07,rimH:.35,char:4,sauce:.3,cheese:0,basil:0,melt:1,pep:9,mid:.08}}
+};
+function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
+function drawPizza(s){
+ const L=s.look,svg=$('pz'),W=200,c=100,R=92,rim=R*L.rim,rand=rnd(11+s.n.length);
+ $('sname').textContent=s.n;$('sdesc').textContent=s.d;
+ let o=`<defs><radialGradient id="cr" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#f6d8a4"/><stop offset="1" stop-color="${L.crust}"/></radialGradient><radialGradient id="ch" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#f2c45e"/></radialGradient><clipPath id="in"><circle cx="${c}" cy="${c}" r="${R-rim}"/></clipPath></defs>`;
+ o+=`<circle cx="${c+2}" cy="${c+4}" r="${R}" fill="#000" opacity=".12"/><circle cx="${c}" cy="${c}" r="${R}" fill="url(#cr)"/>`;
+ // rim bubbles and leopard spots
+ for(let i=0;i<L.char;i++){const a=rand()*6.283,d=R-rim*(.25+rand()*.55);o+=`<circle cx="${(c+Math.cos(a)*d).toFixed(1)}" cy="${(c+Math.sin(a)*d).toFixed(1)}" r="${(1+rand()*Math.max(1.5,rim*.22)).toFixed(1)}" fill="#2b1a12" opacity="${(.45+rand()*.4).toFixed(2)}"/>`}
+ o+=`<circle cx="${c}" cy="${c}" r="${R-rim}" fill="#e8c890"/>`;
+ o+=`<g clip-path="url(#in)">`;
+ if(L.melt){o+=`<circle cx="${c}" cy="${c}" r="${R-rim}" fill="#b8231f" opacity="${L.sauce}"/><circle cx="${c}" cy="${c}" r="${R-rim-3}" fill="url(#ch)"/>`;for(let i=0;i<14;i++){const a=rand()*6.283,d=Math.sqrt(rand())*(R-rim-6);o+=`<circle cx="${c+Math.cos(a)*d}" cy="${c+Math.sin(a)*d}" r="${2+rand()*4}" fill="#d9952f" opacity=".55"/>`}}
+ else{o+=`<circle cx="${c}" cy="${c}" r="${R-rim}" fill="#c4221c" opacity="${L.sauce}"/>`;for(let i=0;i<10;i++){const a=rand()*6.283,d=Math.sqrt(rand())*(R-rim);o+=`<circle cx="${c+Math.cos(a)*d}" cy="${c+Math.sin(a)*d}" r="${3+rand()*5}" fill="#9e1712" opacity=".35"/>`}}
+ for(let i=0;i<L.cheese;i++){const a=rand()*6.283,d=Math.sqrt(rand())*(R-rim-12),x=c+Math.cos(a)*d,y=c+Math.sin(a)*d,r=7+rand()*7;o+=`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="#fbf4e4"/><ellipse cx="${x-r*.25}" cy="${y-r*.25}" rx="${r*.35}" ry="${r*.25}" fill="#fff" opacity=".8"/>`}
+ for(let i=0;i<L.pep;i++){const a=rand()*6.283,d=Math.sqrt(rand())*(R-rim-12),x=c+Math.cos(a)*d,y=c+Math.sin(a)*d;o+=`<circle cx="${x}" cy="${y}" r="9" fill="#a8261c"/><circle cx="${x}" cy="${y}" r="7" fill="#c23a26"/><circle cx="${x-2}" cy="${y-2}" r="1.6" fill="#7d1a12"/>`}
+ for(let i=0;i<L.basil;i++){const a=rand()*6.283,d=Math.sqrt(rand())*(R-rim-14),x=c+Math.cos(a)*d,y=c+Math.sin(a)*d,r=(rand()*180).toFixed(0);o+=`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="8" ry="4.5" fill="#2f7a2f"/><line x1="${x-7}" y1="${y}" x2="${x+7}" y2="${y}" stroke="#5fa35a" stroke-width=".8"/></g>`}
+ o+=`</g>`;
+ // side profile of the crust
+ const yb=210,h=8+L.rimH*20,rw=rim*1.15+8,base=3+L.mid*20;
+ o+=`<path d="M8 ${yb} Q8 ${yb-h} ${8+rw*.55} ${yb-h} Q${8+rw} ${yb-h} ${8+rw} ${yb-base} L${192-rw} ${yb-base} Q${192-rw} ${yb-h} ${192-rw*.55} ${yb-h} Q192 ${yb-h} 192 ${yb} Z" fill="${L.crust}"/>`;
+ o+=`<rect x="${8+rw}" y="${yb-base-3}" width="${184-2*rw}" height="3" fill="${L.melt?'#f2c45e':'#c4221c'}"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} 216`);svg.innerHTML=o;
+}
+
+// Caputo specs (W) from the mill; max hours from the W rule of thumb
+const MEEL={bloem:{n:'Supermarkt tarwebloem',w:200,est:1,maxH:24},pizzeria:{n:'Caputo Pizzeria',w:270},nuvola:{n:'Caputo Nuvola',w:280},cuoco:{n:'Caputo Cuoco',w:310},nsuper:{n:'Caputo Nuvola Super',w:330},manitoba:{n:'Caputo Manitoba Oro',w:370}};
+const maxHofW=w=>Math.round((36+(w-270)*.35)*2)/2;
+function flourInfo(){const a=MEEL[st.f1],b=st.f2==='geen'?null:MEEL[st.f2],p=b?st.mix/100:1,w=Math.round(a.w*p+(b?b.w*(1-p):0));
+ const mh=x=>x.maxH||maxHofW(x.w),max=Math.round((mh(a)*p+(b?mh(b)*(1-p):0))*2)/2;
+ const name=b?`${st.mix}% ${a.n.replace('Caputo ','')}, ${100-st.mix}% ${b.n.replace('Caputo ','')}`:a.n;return{w,name,max,ok:max-6}}
+const KEY='pizzadeeg-v7',MIX=.25,EXT=4,Q=15*6e4;
+const $=id=>document.getElementById(id);
+const nums=['fridge','salt','oil','sugar','waste','cal'],sels=['mixer','oven','pre'];
+const rq=t=>Math.ceil(t/Q)*Q;
+const DEF={style:'nap',count:3,ball:250,waste:3,hyd:64,salt:3,oil:0,sugar:0,yt:'idy',bulk:1,cold:24,proof:3,pre:'1',room:20,fridge:4,ddt:22,mixer:'9',f1:'pizzeria',f2:'geen',mix:70,water:15,oven:'arc',cal:0,now:true,start:0,end:0,pinS:true,pinE:false,both:false};
+let st={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st={...DEF,...s};if(!STY[st.style])st.style='nap';if(!MEEL[st.f1])st.f1='pizzeria';if(st.f2!=='geen'&&!MEEL[st.f2])st.f2='geen'}}catch(e){}
+if(!st.now&&st.start<Date.now()-36e5)st.now=true;
+
+const g=(x,d=0)=>x.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=d=>d.toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
+const wd=d=>d.toLocaleDateString('nl-NL',{weekday:'short'});
+const tm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+const dur=h=>{const m=Math.round(h*60);return m<60?`${m} min`:m%60?`${Math.floor(m/60)} u ${m%60}`:`${m/60} u`};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const sameDay=(a,b)=>a.toDateString()===b.toDateString();
+const total=()=>MIX+st.bulk+st.cold+st.proof;
+const nowQ=()=>rq(Date.now());
+// resolve start and bake from the pins; the free side follows
+function resolve(){
+ if(!st.pinS&&!st.pinE)st.pinS=true;
+ let S,E;
+ if(st.pinS&&st.pinE){S=st.now?nowQ():st.start;E=st.end;st.cold=Math.max(0,Math.round(((E-S)/36e5-MIX-st.bulk-st.proof)*4)/4);E=S+total()*36e5}
+ else if(st.pinS){S=st.now?nowQ():st.start;E=S+total()*36e5}
+ else{E=st.end;S=E-total()*36e5;st.now=false}
+ st.start=S;st.end=E;return[S,E];
+}
+const startTs=()=>resolve()[0];
+const bakeTs=()=>resolve()[1];
+const rate=T=>Math.exp(.09*(T-21));
+const ddtOf=o=>(o.water+2*o.room+(+o.mixer))/3;
+function sim(o){
+ const dt=.1,pts=[];let t=0,T=ddtOf(o),H=0,D=0;const pre=o.pre==='1';
+ const tauB=3,tauC=pre?1.2:3,tauW=pre?1.3:2.2;
+ const step=(d0,f)=>{for(let x=0;x<d0-1e-9;x+=dt){const d=Math.min(dt,d0-x);T=f(T,d);H+=rate(T)*d;D+=Math.exp(.08*(T-21))*d;t+=d;pts.push([t,H])}};
+ step(MIX,T=>T);
+ step(o.bulk,(T,d)=>T+(o.room-T)*(1-Math.exp(-d/tauB)));
+ step(o.cold,(T,d)=>T+(o.fridge+.5-T)*(1-Math.exp(-d/tauC)));
+ const fw=(T,d)=>T+(o.room-T)*(1-Math.exp(-d/tauW));
+ step(o.proof,fw);const Hb=H,Db=D;step(EXT,fw);return{H:Hb,D:Db,pts};
+}
+// gluten budget: what a standard plan (1 h out, cold at 4 °C, 3 h out) uses at the flour's max hours
+const BUD={};function budget(w,m){const key=w+'/'+m;if(BUD[key])return BUD[key];const ref=h=>sim({water:13,room:21,mixer:'9',pre:'1',fridge:4,bulk:1,proof:3,cold:Math.max(0,h-MIX-4)}).D;return BUD[key]={max:ref(m),ok:ref(m-6)}}
+function coldAt(target,o){for(let c=0;c<=120;c+=.5){if(sim({...o,cold:c}).D>=target)return c}return 120}
+const LO=.88,HI=1.18,ZMIN=.55,ZOK=.85;
+function zone(s,o){const W=MIX+o.bulk+o.cold+o.proof,minT=MIX+o.bulk+o.cold+(o.pre==='1'?1.5:3.5);let a=null,b=null;for(const p of s.pts){if(a===null&&p[1]>=LO*s.H&&p[0]>=minT)a=p[0];if(b===null&&p[1]>=HI*s.H)b=p[0]}return{a:a??W,b:b??W+EXT}}
+const fresh=H=>Math.min(4,Math.max(.02,16.1*Math.pow(Math.max(H,.5),-1.67)*(1+(st.cal||0)/100)));
+const dough=()=>st.count*st.ball*(1+st.waste/100);
+
+$('chips').innerHTML=Object.entries(STY).map(([k,v])=>`<button class="chip" type="button" data-k="${k}">${v.n}</button>`).join('');
+$('f1').innerHTML=Object.entries(MEEL).map(([k,v])=>`<option value="${k}">${v.n} (${v.est?'W niet vermeld, ongeveer 200':`W ${v.w-10} tot ${v.w+10}`})</option>`).join('');$('f2').innerHTML='<option value="geen">Geen</option>'+$('f1').innerHTML;
+const CHK=new Set();let lastText='';
+
+function setStart(ts,now){resolve();st.pinS=true;if(!st.both)st.pinE=false;st.now=!!now;st.start=ts}
+function setEnd(ts){resolve();st.pinE=true;if(!st.both)st.pinS=false;st.end=ts}
+function setPhase(k,v){const lim={bulk:[0,3],proof:[1,5]}[k];st[k]=Math.min(lim[1],Math.max(lim[0],v))}
+function dayRow(el,sel,kind){const t=today0();el.innerHTML=[...Array(8)].map((_,i)=>{const d=new Date(t);d.setDate(d.getDate()+i);
+ let dim=false;if(kind==='e'){const end=new Date(d);end.setHours(23,59);dim=(end-startTs())/36e5<MIX+st.bulk+st.proof}
+ return`<button class="day${dim?' dim':''}" type="button" data-i="${i}" aria-pressed="${sameDay(d,sel)}">${i===0?'vand.':wd(d)}<b>${d.getDate()}</b></button>`}).join('')}
+
+function load(k){const s=STY[k];resolve();Object.assign(st,{style:k,hyd:s.hyd,salt:s.salt,oil:s.oil,sugar:s.sugar,ball:s.ball,bulk:s.bulk,proof:s.proof});render()}
+
+function render(){
+ const s=STY[st.style],F=flourInfo(),B=budget(F.w,F.max);
+ nums.forEach(n=>{if(document.activeElement!==$(n))$(n).value=st[n]});sels.forEach(n=>$(n).value=st[n]);$('hyd').value=st.hyd;$('water').value=st.water;$('f1').value=st.f1;$('f2').value=st.f2;$('mix').value=st.mix;
+ document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.style));
+ $('mixBox').classList.toggle('hidden',st.f2==='geen');$('mixV').textContent=st.f2==='geen'?'':`${st.mix}% / ${100-st.mix}%`;
+ $('flourInfo').textContent=`${(MEEL[st.f1].est||MEEL[st.f2]?.est)?'Supermarktbloem vermeldt geen W-waarde; ik reken met ongeveer W 200 (10 à 11% eiwit) en zelf ingeschat maximaal ongeveer 24 uur met koelkast. ':''}Samen ongeveer W ${F.w}. Bij een normaal schema (koelkast op 4 °C) kan dat tot ongeveer ${g(F.max,F.max%1?1:0)} uur.`;
+ document.querySelectorAll('#yts .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===st.yt));
+ drawPizza(s);
+ const [S0,E0]=resolve(),S=new Date(S0),E=new Date(E0),W=total(),both=st.pinS&&st.pinE;
+ $('pinS').checked=st.pinS;$('pinE').checked=st.pinE;$('boxS').classList.toggle('pinned',st.pinS);$('boxE').classList.toggle('pinned',st.pinE);
+ $('coldR').disabled=both;document.querySelectorAll('[data-a="cold"]').forEach(b=>b.disabled=both);
+ $('cNote').textContent=both?'Begin en bakken staan allebei vast: de koelkasttijd volgt daaruit. Zet er één los om hier te schuiven.':st.pinE?'Schuif je hier, dan verschuift je begintijd.':'Schuif je hier, dan verschuift je baktijd.';
+ const tB=new Date(+S+MIX*36e5),tC=new Date(+tB+st.bulk*36e5),tP=new Date(+tC+st.cold*36e5);
+ $('nowBtn').setAttribute('aria-pressed',st.now&&st.pinS);
+ $('startT').textContent=st.now?`Nu, ${day(S)}`:day(S);$('startV').textContent=tm(S);
+ dayRow($('sDays'),S,'s');dayRow($('eDays'),E,'e');
+ const pre=st.pre==='1';
+ $('cName').textContent=pre?'Bollen in de koelkast':'Deeg in de koelkast';
+ [['iB',st.room],['iP',st.room]].forEach(x=>$(x[0]).textContent=`${g(x[1])}°`);$('iC').textContent=`${g(st.fridge)}°`;
+ $('bT').textContent=`${tm(tB)} → ${tm(tC)}`;$('bV').textContent=dur(st.bulk);
+ $('cT').textContent=st.cold>0?`${tm(tC)} → ${sameDay(tC,tP)?'':wd(tP)+' '}${tm(tP)}`:'overgeslagen';$('cV').textContent=dur(st.cold);
+ $('pT').textContent=`${tm(tP)} → ${tm(E)}`;$('pV').textContent=dur(st.proof);
+ $('bakeT').textContent=day(E);$('bakeV').textContent=tm(E);
+ const R=sim({...st}),cMin=coldAt(ZMIN*B.max,st),cOk=coldAt(ZOK*B.max,st),cMax=coldAt(B.max,st),cr=$('coldR');cr.max=Math.max(cMax+4,st.cold);cr.value=st.cold;
+ const mnP=cMin/cr.max*100,okP=cOk/cr.max*100,mxP=cMax/cr.max*100;
+ cr.style.setProperty('--trk',`linear-gradient(90deg,var(--young) 0 ${mnP}%,var(--basil) ${mnP}% ${okP}%,var(--amber) ${okP}% ${mxP}%,var(--red) ${mxP}% 100%)`);
+ // totals
+ const load=R.D/B.max,lvl=load<ZMIN?['young','jong']:load<=ZOK?['ok','ideaal']:load<=1?['mid','aan de lange kant']:['hi','te lang'];
+ const idA=MIX+st.bulk+cMin+st.proof,idB=MIX+st.bulk+cOk+st.proof;
+ $('totT').textContent=`Totaal ${dur(W)}. Ideaal met dit schema: ${dur(idA)} tot ${dur(idB)}`;$('totV').innerHTML=`<span class="${lvl[0]}">${lvl[1]}</span>`;
+ {const X=v=>(v/1.2*100).toFixed(1)+'%';
+ $('lane').innerHTML=`<div style="flex:0 0 ${X(ZMIN)};background:var(--young)"></div><div style="flex:0 0 ${X(ZOK-ZMIN)};background:var(--basil)"></div><div style="flex:0 0 ${X(1-ZOK)};background:var(--amber)"></div><div style="flex:1;background:var(--red)"></div><i class="mark" style="left:${X(Math.min(1.2,load))}"></i>`;
+ $('laneL').innerHTML=`<span>jong</span><span>ideaal</span><span>lang</span><span>te lang</span>`;}
+ $('laneMax').textContent=`Rijping van de gluten voor ${F.name}. Warme uren tellen zwaarder dan koude.`;
+ // dough
+ const o={...st},fp=fresh(R.H),yp=st.yt==='fresh'?fp:fp/3;
+ const flour=dough()/(1+(st.hyd+st.salt+st.oil+st.sugar+yp)/100),yg=flour*yp/100;
+ const ddt=ddtOf(st),wt=st.water;
+ $('waterV').innerHTML=`${st.water} °C <small>deeg na kneden ongeveer ${g(ddt)} °C</small>`;
+ const Z=zone(R,o),za=new Date(+S+Z.a*36e5),zb=new Date(+S+Z.b*36e5);
+ $('figs').innerHTML=[['Gist',`${g(yg,yg<1?2:1)} g`,st.yt==='fresh'?'verse gist':'instant droog',''],['Deeg na kneden',`${g(ddt)} °C`,`water van ${st.water} °C`,''],['Bakken kan',`${tm(za)} tot ${tm(zb)}`,day(za),'ok']]
+  .map(x=>`<div class="${x[3]}"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('');
+ // hints
+ const h=[];
+ if(both&&(E0-S0)/36e5<MIX+st.bulk+st.proof)h.push(['bad','Er zit te weinig tijd tussen begin en bakken voor de tijd buiten de koelkast.']);
+ if(R.D>B.max){const fixS=new Date(rq(+E-(MIX+st.bulk+cMax+st.proof)*36e5));h.push(['bad',`Te lang voor ${F.name}: de gluten breken te ver af. Kort de koelkasttijd in tot ${dur(cMax)}, zet je koelkast kouder, kort de tijd buiten de koelkast in of meng sterker meel bij.`,+fixS])}
+ else if(load>ZOK)h.push(['',`Aan de lange kant voor ${F.name}. Het kan, maar werk voorzichtig bij opbollen en strekken.`]);
+ else if(load<ZMIN)h.push(['young',`Kort voor ${F.name}: het deeg is nog strak, laat zich minder makkelijk strekken en heeft minder smaak. Hoe sterker het meel, hoe meer tijd het nodig heeft. Ideaal met dit schema is ${dur(idA)} tot ${dur(idB)}.`,0,Math.round((cMin+cOk)/2)]);
+ if(!st.now&&+S<Date.now()-Q)h.push(['bad','Je begintijd ligt in het verleden. Tik op Nu, of kort de koelkasttijd in.']);
+ let inF=0;const c0=MIX+st.bulk,c1=c0+st.cold;for(let i=1;i<R.pts.length;i++){const p=R.pts[i];if(p[0]>c0+1e-6&&p[0]<=c1+1e-6)inF+=p[1]-R.pts[i-1][1]}
+ const warm=Math.round((1-inF/R.H)*100);
+ if(st.cold>0&&warm>60)h.push(['',`${warm}% van de rijs gebeurt buiten de koelkast. Dan heeft de koelkast weinig zin en hangt het resultaat sterk af van je keuken.`]);
+ if(st.cold===0)h.push(['','Geen koelkastrijs: alles rijst op kamertemperatuur.']);
+ if(!pre&&st.proof<4)h.push(['','Je bolt pas op na de koelkast. Het deeg heeft dan meestal 4 tot 5 uur nodig.']);
+ if(pre&&st.proof>4)h.push(['',`Gevormde ballen die ${dur(st.proof)} buiten staan, worden slap. Houd het bij 2 tot 4 uur.`]);
+ if(F.w<240&&st.hyd>62)h.push(['',`${st.hyd}% water is veel voor zwak meel zoals supermarktbloem. Het deeg wordt plakkerig en scheurt sneller: houd het rond 58 tot 62%.`]);
+ if(fp<.09)h.push(['',`Heel weinig gist (${g(yp,3)}%). Onder ongeveer ${st.yt==='fresh'?'0,09% verse':'0,03% instant'} gist wordt de rijs onvoorspelbaar: de gist komt traag op gang en een oud zakje of een kleine weegfout weegt zwaar. Gebruik verse gist uit een net geopend pak, of kort de rijstijd in.`]);
+ if(yg<1.5)h.push(['',`${g(yg,2)} g gist weeg je niet betrouwbaar af. Los 1 g op in 100 g van het water en gebruik daar ${g(yg*100)} g van.`]);
+ if(ddt>26)h.push(['','Het deeg wordt na het kneden warmer dan 26 °C. Gebruik kouder water.']);
+ $('hints').innerHTML=h.map(x=>`<li class="${x[0]}">${esc(x[1])}${x[2]?`<br><button class="fix" type="button" data-fix="${x[2]}">Begin om ${tm(new Date(x[2]))}</button>`:''}${x[3]&&!both?`<br><button class="fix" type="button" data-cold="${x[3]}">Koelkast op ${x[3]} uur (${st.pinE?'begintijd':'baktijd'} schuift mee)</button>`:''}</li>`).join('');
+ // recipe
+ $('countV').textContent=st.count;$('ballV').textContent=`${st.ball} g`;$('roomV').textContent=`${g(st.room,1)} °C`;
+ const r=s.range;$('hyd').style.setProperty('--trk',`linear-gradient(90deg,var(--edge) 0 ${(r[0]-55)/25*100}%,var(--basil) ${(r[0]-55)/25*100}% ${(r[1]-55)/25*100}%,var(--edge) ${(r[1]-55)/25*100}% 100%)`);
+ $('hydV').innerHTML=`${st.hyd}% <small>${st.hyd<r[0]?'droog':st.hyd>r[1]?'nat':'gebruikelijk'} voor ${s.n}</small>`;
+ const rows=[...(st.f2==='geen'?[[MEEL[st.f1].n,flour,0]]:[[MEEL[st.f1].n,flour*st.mix/100,0],[MEEL[st.f2].n,flour*(100-st.mix)/100,0]]),[`Water, ${wt} °C`,flour*st.hyd/100,0],['Zout',flour*st.salt/100,1]];
+ if(st.oil>0)rows.push(['Olijfolie',flour*st.oil/100,1]);if(st.sugar>0)rows.push(['Suiker of honing',flour*st.sugar/100,1]);
+ rows.push([st.yt==='fresh'?'Verse gist':'Instant droge gist',yg,yg<1?2:1]);
+ $('tbl').innerHTML=rows.map(x=>{const k=x[0].split(',')[0],on=CHK.has(k);return`<tr class="${on?'done':''}"><td><input type="checkbox" data-k="${esc(k)}" aria-label="${esc(k)} afgewogen"${on?' checked':''}></td><td>${esc(x[0])}</td><td class="n">${g(x[1],x[2])} g</td></tr>`}).join('')+`<tr class="tot"><td></td><td>Totaal, met ${g(st.waste)}% marge</td><td class="n">${g(dough())} g</td></tr>`;
+ $('yhelp').textContent=`${g(st.salt,1)}% zout en ${g(yp,3)}% gist op het bloemgewicht.`;
+ // steps
+ const steps=[[S,'Kneden',`Water van ${wt} °C. Zout door de bloem, gist in het water, water in 2 tot 3 minuten erbij, dan kneden tot het deeg glad is.`]];
+ if(st.bulk>0)steps.push([tB,'Rusten en vouwen',`${dur(st.bulk)} op kamertemperatuur, 2 tot 3 keer vouwen.`]);
+ if(st.cold>0){steps.push([tC,pre?'Opbollen, de koelkast in':'Hele deeg de koelkast in',pre?'Per bal een bakje met een beetje olie, deksel dicht.':'Afgesloten bak met ruimte om te rijzen.']);steps.push([tP,pre?'Uit de koelkast':'Uit de koelkast, verdelen en opbollen','Bakjes los van elkaar neerzetten, deksels dicht.'])}
+ else steps.push([tC,'Opbollen','Afgedekt laten rijzen.']);
+ const arc=st.oven==='arc';steps.push([new Date(+E-(arc?.5:1)*36e5),'Oven aan',arc?'Arc XL op vol vuur. Meet de steen: 400 °C of meer voor Napoletana.':'Steen of staal minstens 45 minuten voorverwarmen.']);
+ steps.push([E,'Eerste pizza erin',s[st.oven]]);steps.sort((a,b)=>a[0]-b[0]);
+ st.now=st.now&&st.pinS;const nx=steps.findIndex(x=>+x[0]>=Date.now()-6e5);
+ $('steps').innerHTML=steps.map((x,i)=>`<li><time>${tm(x[0])}</time><span class="d">${day(x[0])}</span><div class="tx"><b>${esc(x[1])}${i===nx?'<span class="badge">volgende</span>':''}</b><p>${esc(x[2])}</p></div></li>`).join('');
+ lastText=[`${s.n}: ${st.count} × ${st.ball} g`,...rows.map(x=>`${x[0]}: ${g(x[1],x[2])} g`),'',...steps.map(x=>`${day(x[0])} ${tm(x[0])}  ${x[1]}`)].join('\n');
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.matches('.chip'))return load(b.dataset.k);
+ if(b.closest('#yts')){st.yt=b.dataset.y;return render()}
+ if(b.id==='nowBtn'){setStart(nowQ(),true);return render()}
+ if(b.dataset.cold){resolve();st.cold=+b.dataset.cold;return render()}
+ if(b.dataset.fix){resolve();{const F=flourInfo();st.cold=coldAt(budget(F.w,F.max).max,st)}st.pinE=true;st.pinS=false;st.both=false;return render()}
+ if(b.matches('.day')){const i=+b.dataset.i,kind=b.parentElement.id;const d=today0();d.setDate(d.getDate()+i);const [S0,E0]=resolve();
+  if(kind==='sDays'){const S=new Date(S0);d.setHours(S.getHours(),S.getMinutes());setStart(Math.max(+d,nowQ()),false)}
+  else{const E=new Date(E0);d.setHours(E.getHours(),E.getMinutes());setEnd(+d)}return render()}
+ const a=b.dataset.a,dd=+b.dataset.d;if(!a)return;
+ const [S0,E0]=resolve();
+ if(a==='start')setStart(Math.max(nowQ(),S0+dd*6e4),false);
+ else if(a==='bake')setEnd(E0+dd*6e4);
+ else if(a==='bulk'||a==='proof')setPhase(a,st[a]+dd);
+ else if(a==='cold')st.cold=Math.max(0,st.cold+dd);
+ else if(a==='count')st.count=Math.max(1,Math.min(40,st.count+dd));
+ else if(a==='ball')st.ball=Math.max(120,Math.min(600,st.ball+dd));
+ else if(a==='room')st.room=Math.max(12,Math.min(32,st.room+dd));
+ render();
+});
+$('coldR').addEventListener('input',()=>{resolve();st.cold=parseFloat($('coldR').value);render()});
+['pinS','pinE'].forEach(id=>$(id).addEventListener('change',()=>{resolve();st[id]=$(id).checked;if(!st.pinS&&!st.pinE)st[id==='pinS'?'pinE':'pinS']=true;st.both=st.pinS&&st.pinE;render()}));
+$('hyd').addEventListener('input',()=>{st.hyd=+$('hyd').value;render()});
+['water','mix'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=+$(n).value;render()}));
+['f1','f2'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=$(n).value;render()}));
+$('tbl').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;c.checked?CHK.add(c.dataset.k):CHK.delete(c.dataset.k);c.closest('tr').classList.toggle('done',c.checked)});
+nums.forEach(n=>$(n).addEventListener('input',()=>{const v=parseFloat($(n).value);if(!isNaN(v)){st[n]=v;render()}}));
+sels.forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=$(n).value;if(n==='pre'){st.proof=st.pre==='1'?Math.min(st.proof,3):Math.max(st.proof,4.5)}render()}));
+$('copy').addEventListener('click',()=>{const b=$('copy');navigator.clipboard.writeText(lastText).then(()=>{b.textContent='Gekopieerd';setTimeout(()=>b.textContent='Kopieer recept en planning',1600)}).catch(()=>{b.textContent='Kopiëren lukte niet'})});
+$('reset').addEventListener('click',()=>load(st.style));
+setInterval(()=>{if(st.now)render()},60000);
+render();
+}
+</script>
+</body>
+</html>
