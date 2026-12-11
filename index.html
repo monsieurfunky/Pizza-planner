@@ -126,6 +126,9 @@ details.card summary{cursor:pointer;font-weight:600;font-size:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:12px}
 .grid label{display:block;font-size:14px;font-weight:500;color:var(--mute)}
 .grid input,.grid select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:9px 10px;min-height:44px}
+.hidden{display:none}
+.pills.sm .pill{min-height:36px;padding:0 11px;font-size:14px}
+h3.tt{font-size:15px;font-weight:600;margin:16px 2px 0}
 footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-width:760px;margin:0 auto}
 </style>
 </head>
@@ -140,18 +143,19 @@ footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-widt
 
   <section class="card" aria-label="Plan">
     <h2>Plan</h2>
+    <div class="pills" id="meth" style="margin:0 2px 12px"><button class="pill" type="button" data-m="direct">Direct deeg</button><button class="pill" type="button" data-m="biga">Met biga</button></div>
     <div class="box" id="boxS">
-      <div class="rowh"><div class="ic n" aria-hidden="true">▶</div><div class="t"><b>Begin met kneden</b><small id="startT"></small></div><button class="nowb" id="nowBtn" type="button">Nu</button></div>
+      <div class="rowh"><div class="ic n" aria-hidden="true">▶</div><div class="t"><b id="sName">Begin met kneden</b><small id="startT"></small></div><button class="nowb" id="nowBtn" type="button">Nu</button></div>
       <div class="days" id="sDays" aria-label="Dag waarop je begint"></div>
       <div class="tline"><label class="pin"><input type="checkbox" id="pinS"> Vastzetten</label><div class="stp"><button type="button" data-a="start" data-d="-15" aria-label="Kwartier eerder">−</button><output id="startV"></output><button type="button" data-a="start" data-d="15" aria-label="Kwartier later">+</button></div></div>
     </div>
 
-    <div class="box phase"><div class="rowh"><div class="ic w" id="iB"></div><div class="t"><b>Rijzen voor de koelkast</b><small id="bT"></small></div><div class="stp"><button type="button" data-a="bulk" data-d="-0.25" aria-label="Korter">−</button><output id="bV"></output><button type="button" data-a="bulk" data-d="0.25" aria-label="Langer">+</button></div></div></div>
+    <div class="box phase" id="bulkBox"><div class="rowh"><div class="ic w" id="iB"></div><div class="t"><b id="bName">Rijzen voor de koelkast</b><small id="bT"></small></div><div class="stp"><button type="button" data-a="bulk" data-d="-0.25" aria-label="Korter">−</button><output id="bV"></output><button type="button" data-a="bulk" data-d="0.25" aria-label="Langer">+</button></div></div></div>
 
-    <div class="box phase cold"><div class="rowh"><div class="ic c" id="iC"></div><div class="t"><b id="cName">Bollen in de koelkast</b><small id="cT"></small></div><div class="stp"><button type="button" data-a="cold" data-d="-1" aria-label="Uur korter">−</button><output id="cV"></output><button type="button" data-a="cold" data-d="1" aria-label="Uur langer">+</button></div></div>
+    <div class="box phase cold" id="coldBox"><div class="rowh"><div class="ic c" id="iC"></div><div class="t"><b id="cName">Bollen in de koelkast</b><small id="cT"></small></div><div class="stp"><button type="button" data-a="cold" data-d="-1" aria-label="Uur korter">−</button><output id="cV"></output><button type="button" data-a="cold" data-d="1" aria-label="Uur langer">+</button></div></div>
       <input id="coldR" type="range" min="0" step="0.5" aria-label="Uren in de koelkast"><p class="help" id="cNote" style="margin:2px 0 0"></p></div>
 
-    <div class="box phase"><div class="rowh"><div class="ic w" id="iP"></div><div class="t"><b>Op temperatuur komen</b><small id="pT"></small></div><div class="stp"><button type="button" data-a="proof" data-d="-0.5" aria-label="Korter">−</button><output id="pV"></output><button type="button" data-a="proof" data-d="0.5" aria-label="Langer">+</button></div></div></div>
+    <div class="box phase"><div class="rowh"><div class="ic w" id="iP"></div><div class="t"><b id="pName">Op temperatuur komen</b><small id="pT"></small></div><div class="stp"><button type="button" data-a="proof" data-d="-0.5" aria-label="Korter">−</button><output id="pV"></output><button type="button" data-a="proof" data-d="0.5" aria-label="Langer">+</button></div></div></div>
 
     <div class="box" id="boxE">
       <div class="rowh"><div class="ic n" aria-hidden="true">◉</div><div class="t"><b>Eerste pizza de oven in</b><small id="bakeT"></small></div></div>
@@ -159,6 +163,7 @@ footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-widt
       <div class="tline"><label class="pin"><input type="checkbox" id="pinE"> Vastzetten</label><div class="stp"><button type="button" data-a="bake" data-d="-15" aria-label="Kwartier eerder">−</button><output id="bakeV"></output><button type="button" data-a="bake" data-d="15" aria-label="Kwartier later">+</button></div></div>
     </div>
 
+    <div class="box" style="margin-top:10px"><div class="rowh"><div class="t"><b>Temperatuur keuken</b><small>De gist past zich hierop aan</small></div><div class="stp"><button type="button" data-a="room" data-d="-0.5" aria-label="Kouder">−</button><output id="roomV"></output><button type="button" data-a="room" data-d="0.5" aria-label="Warmer">+</button></div></div><div class="pills sm" id="seasons" style="margin-top:8px"><button class="pill" type="button" data-t="18">Koud 18°</button><button class="pill" type="button" data-t="20">Winter 20°</button><button class="pill" type="button" data-t="22">Voorjaar 22°</button><button class="pill" type="button" data-t="24">Zomer 24°</button></div></div>
     <div class="sum"><span id="totT"></span><span id="totV"></span></div>
     <div class="lane" id="lane"></div>
     <div class="laneL" id="laneL"></div><p class="help" id="laneMax" style="margin:2px 2px 0"></p>
@@ -178,12 +183,20 @@ footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-widt
       <div class="rowh"><div class="t"><b>Pizza's</b></div><div class="stp"><button type="button" data-a="count" data-d="-1" aria-label="Minder">−</button><output id="countV"></output><button type="button" data-a="count" data-d="1" aria-label="Meer">+</button></div></div>
     </div>
     <div class="box"><div class="rowh"><div class="t"><b>Gewicht per bal</b></div><div class="stp"><button type="button" data-a="ball" data-d="-10" aria-label="Lichter">−</button><output id="ballV"></output><button type="button" data-a="ball" data-d="10" aria-label="Zwaarder">+</button></div></div></div>
-    <div class="box"><div class="rowh"><div class="t"><b>Keuken</b></div><div class="stp"><button type="button" data-a="room" data-d="-0.5" aria-label="Kouder">−</button><output id="roomV"></output><button type="button" data-a="room" data-d="0.5" aria-label="Warmer">+</button></div></div></div>
     <div class="slh"><label for="hyd">Hydratatie</label><output id="hydV"></output></div>
     <input id="hyd" type="range" min="55" max="80" step="1">
     <div class="slh"><label for="water">Watertemperatuur</label><output id="waterV"></output></div>
     <input id="water" type="range" min="2" max="35" step="1" class="red">
     <div class="pills" id="yts" style="margin-top:8px"><button class="pill" type="button" data-y="fresh">Verse gist</button><button class="pill" type="button" data-y="idy">Instant droog</button></div>
+    <div id="bigaBox">
+      <div class="slh"><label for="bigaPct">Biga: deel van het meel</label><output id="bigaPctV"></output></div>
+      <input id="bigaPct" type="range" min="20" max="80" step="10">
+      <div class="slh"><label for="bigaHyd">Water in de biga</label><output id="bigaHydV"></output></div>
+      <input id="bigaHyd" type="range" min="45" max="65" step="5">
+      <h3 class="tt">Biga</h3>
+      <table><tbody id="tblB"></tbody></table>
+      <h3 class="tt">Hoofddeeg</h3>
+    </div>
     <table><tbody id="tbl"></tbody></table>
     <p class="help" id="yhelp"></p>
     <button class="btn" id="copy" type="button">Kopieer recept en planning</button>
@@ -261,11 +274,11 @@ const maxHofW=w=>Math.round((36+(w-270)*.35)*2)/2;
 function flourInfo(){const a=MEEL[st.f1],b=st.f2==='geen'?null:MEEL[st.f2],p=b?st.mix/100:1,w=Math.round(a.w*p+(b?b.w*(1-p):0));
  const mh=x=>x.maxH||maxHofW(x.w),max=Math.round((mh(a)*p+(b?mh(b)*(1-p):0))*2)/2;
  const name=b?`${st.mix}% ${a.n.replace('Caputo ','')}, ${100-st.mix}% ${b.n.replace('Caputo ','')}`:a.n;return{w,name,max,ok:max-6}}
-const KEY='pizzadeeg-v7',MIX=.25,EXT=4,Q=15*6e4;
+const KEY='pizzadeeg-v8',MIX=.25,EXT=4,Q=15*6e4;
 const $=id=>document.getElementById(id);
 const nums=['fridge','salt','oil','sugar','waste','cal'],sels=['mixer','oven','pre'];
 const rq=t=>Math.ceil(t/Q)*Q;
-const DEF={style:'nap',count:3,ball:250,waste:3,hyd:64,salt:3,oil:0,sugar:0,yt:'idy',bulk:1,cold:24,proof:3,pre:'1',room:20,fridge:4,ddt:22,mixer:'9',f1:'pizzeria',f2:'geen',mix:70,water:15,oven:'arc',cal:0,now:true,start:0,end:0,pinS:true,pinE:false,both:false};
+const DEF={method:'direct',bigaPct:50,bigaHyd:55,style:'nap',count:3,ball:250,waste:3,hyd:64,salt:3,oil:0,sugar:0,yt:'idy',bulk:1,cold:24,proof:3,pre:'1',room:20,fridge:4,ddt:22,mixer:'9',f1:'pizzeria',f2:'geen',mix:70,water:15,oven:'arc',cal:0,now:true,start:0,end:0,pinS:true,pinE:false,both:false};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st={...DEF,...s};if(!STY[st.style])st.style='nap';if(!MEEL[st.f1])st.f1='pizzeria';if(st.f2!=='geen'&&!MEEL[st.f2])st.f2='geen'}}catch(e){}
 if(!st.now&&st.start<Date.now()-36e5)st.now=true;
@@ -292,14 +305,22 @@ function resolve(){
 const startTs=()=>resolve()[0];
 const bakeTs=()=>resolve()[1];
 const rate=T=>Math.exp(.09*(T-21));
-const ddtOf=o=>(o.water+2*o.room+(+o.mixer))/3;
+const isB=o=>o.method==='biga';
+const ddtOf=o=>isB(o)?(o.water+2*o.room+o.fridge+(+o.mixer))/4:(o.water+2*o.room+(+o.mixer))/3;
 function sim(o){
  const dt=.1,pts=[];let t=0,T=ddtOf(o),H=0,D=0;const pre=o.pre==='1';
  const tauB=3,tauC=pre?1.2:3,tauW=pre?1.3:2.2;
  const step=(d0,f)=>{for(let x=0;x<d0-1e-9;x+=dt){const d=Math.min(dt,d0-x);T=f(T,d);H+=rate(T)*d;D+=Math.exp(.08*(T-21))*d;t+=d;pts.push([t,H])}};
+ if(isB(o)){
+  // biga: only part of the flour ferments cold and without salt, then fresh flour joins
+  T=(22+o.room)/2;const fr=o.bigaPct/100*1.15;
+  const stepB=(d0,f)=>{for(let x=0;x<d0-1e-9;x+=dt){const d=Math.min(dt,d0-x);T=f(T,d);H+=rate(T)*d;D+=Math.exp(.08*(T-21))*d*fr;t+=d;pts.push([t,H])}};
+  stepB(MIX,T=>T);stepB(o.cold,(T,d)=>T+(o.fridge+.5-T)*(1-Math.exp(-d/1.5)));
+  T=ddtOf(o);step(o.bulk,(T,d)=>T+(o.room-T)*(1-Math.exp(-d/tauB)));
+ }else{
  step(MIX,T=>T);
  step(o.bulk,(T,d)=>T+(o.room-T)*(1-Math.exp(-d/tauB)));
- step(o.cold,(T,d)=>T+(o.fridge+.5-T)*(1-Math.exp(-d/tauC)));
+ step(o.cold,(T,d)=>T+(o.fridge+.5-T)*(1-Math.exp(-d/tauC)));}
  const fw=(T,d)=>T+(o.room-T)*(1-Math.exp(-d/tauW));
  step(o.proof,fw);const Hb=H,Db=D;step(EXT,fw);return{H:Hb,D:Db,pts};
 }
@@ -317,7 +338,7 @@ const CHK=new Set();let lastText='';
 
 function setStart(ts,now){resolve();st.pinS=true;if(!st.both)st.pinE=false;st.now=!!now;st.start=ts}
 function setEnd(ts){resolve();st.pinE=true;if(!st.both)st.pinS=false;st.end=ts}
-function setPhase(k,v){const lim={bulk:[0,3],proof:[1,5]}[k];st[k]=Math.min(lim[1],Math.max(lim[0],v))}
+function setPhase(k,v){const lim={bulk:[0,3],proof:[1,isB(st)?7:5]}[k];st[k]=Math.min(lim[1],Math.max(lim[0],v))}
 function dayRow(el,sel,kind){const t=today0();el.innerHTML=[...Array(8)].map((_,i)=>{const d=new Date(t);d.setDate(d.getDate()+i);
  let dim=false;if(kind==='e'){const end=new Date(d);end.setHours(23,59);dim=(end-startTs())/36e5<MIX+st.bulk+st.proof}
  return`<button class="day${dim?' dim':''}" type="button" data-i="${i}" aria-pressed="${sameDay(d,sel)}">${i===0?'vand.':wd(d)}<b>${d.getDate()}</b></button>`}).join('')}
@@ -326,7 +347,7 @@ function load(k){const s=STY[k];resolve();Object.assign(st,{style:k,hyd:s.hyd,sa
 
 function render(){
  const s=STY[st.style],F=flourInfo(),B=budget(F.w,F.max);
- nums.forEach(n=>{if(document.activeElement!==$(n))$(n).value=st[n]});sels.forEach(n=>$(n).value=st[n]);$('hyd').value=st.hyd;$('water').value=st.water;$('f1').value=st.f1;$('f2').value=st.f2;$('mix').value=st.mix;
+ nums.forEach(n=>{if(document.activeElement!==$(n))$(n).value=st[n]});sels.forEach(n=>$(n).value=st[n]);$('hyd').value=st.hyd;$('water').value=st.water;$('bigaPct').value=st.bigaPct;$('bigaHyd').value=st.bigaHyd;$('f1').value=st.f1;$('f2').value=st.f2;$('mix').value=st.mix;
  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.style));
  $('mixBox').classList.toggle('hidden',st.f2==='geen');$('mixV').textContent=st.f2==='geen'?'':`${st.mix}% / ${100-st.mix}%`;
  $('flourInfo').textContent=`${(MEEL[st.f1].est||MEEL[st.f2]?.est)?'Supermarktbloem vermeldt geen W-waarde; ik reken met ongeveer W 200 (10 à 11% eiwit) en zelf ingeschat maximaal ongeveer 24 uur met koelkast. ':''}Samen ongeveer W ${F.w}. Bij een normaal schema (koelkast op 4 °C) kan dat tot ongeveer ${g(F.max,F.max%1?1:0)} uur.`;
@@ -336,16 +357,23 @@ function render(){
  $('pinS').checked=st.pinS;$('pinE').checked=st.pinE;$('boxS').classList.toggle('pinned',st.pinS);$('boxE').classList.toggle('pinned',st.pinE);
  $('coldR').disabled=both;document.querySelectorAll('[data-a="cold"]').forEach(b=>b.disabled=both);
  $('cNote').textContent=both?'Begin en bakken staan allebei vast: de koelkasttijd volgt daaruit. Zet er één los om hier te schuiven.':st.pinE?'Schuif je hier, dan verschuift je begintijd.':'Schuif je hier, dan verschuift je baktijd.';
- const tB=new Date(+S+MIX*36e5),tC=new Date(+tB+st.bulk*36e5),tP=new Date(+tC+st.cold*36e5);
+ const BG=isB(st);
+ document.querySelectorAll('#meth .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.method));
+ {const cb=$('coldBox'),bb=$('bulkBox');if(BG&&cb.nextElementSibling!==bb)bb.parentNode.insertBefore(cb,bb);if(!BG&&bb.nextElementSibling!==cb)cb.parentNode.insertBefore(bb,cb);}
+ $('sName').textContent=BG?'Biga mengen':'Begin met kneden';$('bName').textContent=BG?'Hoofddeeg kneden en rusten':'Rijzen voor de koelkast';$('pName').textContent=BG?'Bollen rijzen':'Op temperatuur komen';
+ $('bigaBox').classList.toggle('hidden',!BG);
+ let tB,tC,tP;
+ if(BG){tC=new Date(+S+MIX*36e5);tB=new Date(+tC+st.cold*36e5);tP=new Date(+tB+st.bulk*36e5)}
+ else{tB=new Date(+S+MIX*36e5);tC=new Date(+tB+st.bulk*36e5);tP=new Date(+tC+st.cold*36e5)}
  $('nowBtn').setAttribute('aria-pressed',st.now&&st.pinS);
  $('startT').textContent=st.now?`Nu, ${day(S)}`:day(S);$('startV').textContent=tm(S);
  dayRow($('sDays'),S,'s');dayRow($('eDays'),E,'e');
  const pre=st.pre==='1';
- $('cName').textContent=pre?'Bollen in de koelkast':'Deeg in de koelkast';
+ $('cName').textContent=BG?'Biga in de koelkast':pre?'Bollen in de koelkast':'Deeg in de koelkast';
  [['iB',st.room],['iP',st.room]].forEach(x=>$(x[0]).textContent=`${g(x[1])}°`);$('iC').textContent=`${g(st.fridge)}°`;
- $('bT').textContent=`${tm(tB)} → ${tm(tC)}`;$('bV').textContent=dur(st.bulk);
- $('cT').textContent=st.cold>0?`${tm(tC)} → ${sameDay(tC,tP)?'':wd(tP)+' '}${tm(tP)}`:'overgeslagen';$('cV').textContent=dur(st.cold);
- $('pT').textContent=`${tm(tP)} → ${tm(E)}`;$('pV').textContent=dur(st.proof);
+ $('bT').textContent=BG?`${tm(tB)} → ${tm(tP)}`:`${tm(tB)} → ${tm(tC)}`;$('bV').textContent=dur(st.bulk);
+ {const cEnd=BG?tB:tP;$('cT').textContent=st.cold>0?`${tm(tC)} → ${sameDay(tC,cEnd)?'':wd(cEnd)+' '}${tm(cEnd)}`:'overgeslagen';}$('cV').textContent=dur(st.cold);
+ $('pT').textContent=`${tm(tP)} → ${sameDay(tP,E)?'':wd(E)+' '}${tm(E)}`;$('pV').textContent=dur(st.proof);
  $('bakeT').textContent=day(E);$('bakeV').textContent=tm(E);
  const R=sim({...st}),cMin=coldAt(ZMIN*B.max,st),cOk=coldAt(ZOK*B.max,st),cMax=coldAt(B.max,st),cr=$('coldR');cr.max=Math.max(cMax+4,st.cold);cr.value=st.cold;
  const mnP=cMin/cr.max*100,okP=cOk/cr.max*100,mxP=cMax/cr.max*100;
@@ -364,7 +392,7 @@ function render(){
  const ddt=ddtOf(st),wt=st.water;
  $('waterV').innerHTML=`${st.water} °C <small>deeg na kneden ongeveer ${g(ddt)} °C</small>`;
  const Z=zone(R,o),za=new Date(+S+Z.a*36e5),zb=new Date(+S+Z.b*36e5);
- $('figs').innerHTML=[['Gist',`${g(yg,yg<1?2:1)} g`,st.yt==='fresh'?'verse gist':'instant droog',''],['Deeg na kneden',`${g(ddt)} °C`,`water van ${st.water} °C`,''],['Bakken kan',`${tm(za)} tot ${tm(zb)}`,day(za),'ok']]
+ $('figs').innerHTML=[['Gist',`${g(yg,yg<1?2:1)} g`,`${st.yt==='fresh'?'verse gist':'instant droog'}, keuken ${g(st.room,1)} °C`,''],['Deeg na kneden',`${g(ddt)} °C`,`water van ${st.water} °C`,''],['Bakken kan',`${tm(za)} tot ${tm(zb)}`,day(za),'ok']]
   .map(x=>`<div class="${x[3]}"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('');
  // hints
  const h=[];
@@ -375,41 +403,62 @@ function render(){
  if(!st.now&&+S<Date.now()-Q)h.push(['bad','Je begintijd ligt in het verleden. Tik op Nu, of kort de koelkasttijd in.']);
  let inF=0;const c0=MIX+st.bulk,c1=c0+st.cold;for(let i=1;i<R.pts.length;i++){const p=R.pts[i];if(p[0]>c0+1e-6&&p[0]<=c1+1e-6)inF+=p[1]-R.pts[i-1][1]}
  const warm=Math.round((1-inF/R.H)*100);
- if(st.cold>0&&warm>60)h.push(['',`${warm}% van de rijs gebeurt buiten de koelkast. Dan heeft de koelkast weinig zin en hangt het resultaat sterk af van je keuken.`]);
+ if(!BG&&st.cold>0&&warm>60)h.push(['',`${warm}% van de rijs gebeurt buiten de koelkast. Dan heeft de koelkast weinig zin en hangt het resultaat sterk af van je keuken.`]);
  if(st.cold===0)h.push(['','Geen koelkastrijs: alles rijst op kamertemperatuur.']);
- if(!pre&&st.proof<4)h.push(['','Je bolt pas op na de koelkast. Het deeg heeft dan meestal 4 tot 5 uur nodig.']);
- if(pre&&st.proof>4)h.push(['',`Gevormde ballen die ${dur(st.proof)} buiten staan, worden slap. Houd het bij 2 tot 4 uur.`]);
+ if(!BG&&!pre&&st.proof<4)h.push(['','Je bolt pas op na de koelkast. Het deeg heeft dan meestal 4 tot 5 uur nodig.']);
+ if(BG&&st.proof>6.5)h.push(['',`Ballen die ${dur(st.proof)} buiten staan, worden slap. Bij een biga is 4 tot 6 uur gebruikelijk.`]);
+ if(!BG&&pre&&st.proof>4)h.push(['',`Gevormde ballen die ${dur(st.proof)} buiten staan, worden slap. Houd het bij 2 tot 4 uur.`]);
  if(F.w<240&&st.hyd>62)h.push(['',`${st.hyd}% water is veel voor zwak meel zoals supermarktbloem. Het deeg wordt plakkerig en scheurt sneller: houd het rond 58 tot 62%.`]);
  if(fp<.09)h.push(['',`Heel weinig gist (${g(yp,3)}%). Onder ongeveer ${st.yt==='fresh'?'0,09% verse':'0,03% instant'} gist wordt de rijs onvoorspelbaar: de gist komt traag op gang en een oud zakje of een kleine weegfout weegt zwaar. Gebruik verse gist uit een net geopend pak, of kort de rijstijd in.`]);
  if(yg<1.5)h.push(['',`${g(yg,2)} g gist weeg je niet betrouwbaar af. Los 1 g op in 100 g van het water en gebruik daar ${g(yg*100)} g van.`]);
+ if(BG&&st.bigaHyd>60)h.push(['',`Met ${st.bigaHyd}% water is het eigenlijk geen biga meer maar iets tussen biga en poolish: milder van smaak en een slapper deeg.`]);
+ if(BG&&ddt<19)h.push(['',`Door de koude biga wordt het deeg maar ${g(ddt)} °C na het kneden. Gebruik warmer water of haal de biga een uur eerder uit de koelkast.`]);
  if(ddt>26)h.push(['','Het deeg wordt na het kneden warmer dan 26 °C. Gebruik kouder water.']);
  $('hints').innerHTML=h.map(x=>`<li class="${x[0]}">${esc(x[1])}${x[2]?`<br><button class="fix" type="button" data-fix="${x[2]}">Begin om ${tm(new Date(x[2]))}</button>`:''}${x[3]&&!both?`<br><button class="fix" type="button" data-cold="${x[3]}">Koelkast op ${x[3]} uur (${st.pinE?'begintijd':'baktijd'} schuift mee)</button>`:''}</li>`).join('');
  // recipe
- $('countV').textContent=st.count;$('ballV').textContent=`${st.ball} g`;$('roomV').textContent=`${g(st.room,1)} °C`;
+ $('countV').textContent=st.count;$('ballV').textContent=`${st.ball} g`;$('roomV').textContent=`${g(st.room,1)} °C`;document.querySelectorAll('#seasons .pill').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===st.room));
  const r=s.range;$('hyd').style.setProperty('--trk',`linear-gradient(90deg,var(--edge) 0 ${(r[0]-55)/25*100}%,var(--basil) ${(r[0]-55)/25*100}% ${(r[1]-55)/25*100}%,var(--edge) ${(r[1]-55)/25*100}% 100%)`);
  $('hydV').innerHTML=`${st.hyd}% <small>${st.hyd<r[0]?'droog':st.hyd>r[1]?'nat':'gebruikelijk'} voor ${s.n}</small>`;
- const rows=[...(st.f2==='geen'?[[MEEL[st.f1].n,flour,0]]:[[MEEL[st.f1].n,flour*st.mix/100,0],[MEEL[st.f2].n,flour*(100-st.mix)/100,0]]),[`Water, ${wt} °C`,flour*st.hyd/100,0],['Zout',flour*st.salt/100,1]];
+ const r10=x=>Math.round(x/10)*10;
+ const spl=(tot)=>st.f2==='geen'?[[MEEL[st.f1].n,r10(tot),0]]:[[MEEL[st.f1].n,r10(tot*st.mix/100),0],[MEEL[st.f2].n,r10(tot*(100-st.mix)/100),0]];
+ if(BG){const bf=flour*st.bigaPct/100,bw=bf*st.bigaHyd/100,mf=flour-bf,mw=flour*st.hyd/100-bw;
+  const rowsB=[...spl(bf),['Water, handwarm',r10(bw),0],[st.yt==='fresh'?'Verse gist':'Instant droge gist',yg,yg<1?2:1]];
+  const rowsM=[...spl(mf),[`Water, ${wt} °C`,r10(mw-20),0],['Water voor het zout',20,0],['Zout',flour*st.salt/100,0]];
+  if(st.oil>0)rowsM.push(['Olijfolie',flour*st.oil/100,0]);if(st.sugar>0)rowsM.push(['Suiker of honing',flour*st.sugar/100,1]);
+  var bigaRows=rowsB,mainRows=rowsM;
+  $('bigaPctV').textContent=`${st.bigaPct}% (${r10(bf)} g meel)`;$('bigaHydV').innerHTML=`${st.bigaHyd}% <small>${st.bigaHyd>60?'richting poolish':st.bigaHyd<50?'klassiek stevig':'iets soepeler'}</small>`;}
+ const rows=BG?mainRows:[...spl(flour),[`Water, ${wt} °C`,r10(flour*st.hyd/100),0],['Zout',flour*st.salt/100,1]];
+ if(!BG){
  if(st.oil>0)rows.push(['Olijfolie',flour*st.oil/100,1]);if(st.sugar>0)rows.push(['Suiker of honing',flour*st.sugar/100,1]);
- rows.push([st.yt==='fresh'?'Verse gist':'Instant droge gist',yg,yg<1?2:1]);
+ rows.push([st.yt==='fresh'?'Verse gist':'Instant droge gist',yg,yg<1?2:1]);}
+ const trows=(list,p)=>list.map(x=>{const k=p+x[0].split(',')[0],on=CHK.has(k);return`<tr class="${on?'done':''}"><td><input type="checkbox" data-k="${esc(k)}" aria-label="${esc(x[0])} afgewogen"${on?' checked':''}></td><td>${esc(x[0])}</td><td class="n">${g(x[1],x[2])} g</td></tr>`}).join('');
+ if(BG)$('tblB').innerHTML=trows(bigaRows,'B');
  $('tbl').innerHTML=rows.map(x=>{const k=x[0].split(',')[0],on=CHK.has(k);return`<tr class="${on?'done':''}"><td><input type="checkbox" data-k="${esc(k)}" aria-label="${esc(k)} afgewogen"${on?' checked':''}></td><td>${esc(x[0])}</td><td class="n">${g(x[1],x[2])} g</td></tr>`}).join('')+`<tr class="tot"><td></td><td>Totaal, met ${g(st.waste)}% marge</td><td class="n">${g(dough())} g</td></tr>`;
  $('yhelp').textContent=`${g(st.salt,1)}% zout en ${g(yp,3)}% gist op het bloemgewicht.`;
  // steps
- const steps=[[S,'Kneden',`Water van ${wt} °C. Zout door de bloem, gist in het water, water in 2 tot 3 minuten erbij, dan kneden tot het deeg glad is.`]];
+ const steps=BG?[[S,'Biga mengen',`Gist oplossen in het handwarme water, over het meel gieten en losjes mengen tot er geen droog meel meer is. Niet kneden: grof en klonterig is goed. Afdekken en direct de koelkast in.`],
+  [tB,'Hoofddeeg kneden',`Biga in stukken scheuren en 2 à 3 minuten oplossen in het water van ${wt} °C. Vers meel in drie delen erbij en 6 à 8 minuten kneden. Zout opgelost in 20 g water erbij${st.oil>0?', daarna de olie':''}, nog 2 à 3 minuten tot het deeg glad is.`],
+  [new Date(+tB+.25*36e5),'Rusten',`${dur(Math.max(0,st.bulk-.25))} afgedekt in de kom.`],
+  [tP,'Opbollen','Strakke bollen, elk in een eigen bakje met een dun laagje olie, deksel dicht. Bij een warme keuken: even terug in de koelkast.']]:
+  [[S,'Kneden',`Water van ${wt} °C. Zout door de bloem, gist in het water, water in 2 tot 3 minuten erbij, dan kneden tot het deeg glad is.`]];
+ if(!BG){
  if(st.bulk>0)steps.push([tB,'Rusten en vouwen',`${dur(st.bulk)} op kamertemperatuur, 2 tot 3 keer vouwen.`]);
  if(st.cold>0){steps.push([tC,pre?'Opbollen, de koelkast in':'Hele deeg de koelkast in',pre?'Per bal een bakje met een beetje olie, deksel dicht.':'Afgesloten bak met ruimte om te rijzen.']);steps.push([tP,pre?'Uit de koelkast':'Uit de koelkast, verdelen en opbollen','Bakjes los van elkaar neerzetten, deksels dicht.'])}
- else steps.push([tC,'Opbollen','Afgedekt laten rijzen.']);
+ else steps.push([tC,'Opbollen','Afgedekt laten rijzen.']);}
  const arc=st.oven==='arc';steps.push([new Date(+E-(arc?.5:1)*36e5),'Oven aan',arc?'Arc XL op vol vuur. Meet de steen: 400 °C of meer voor Napoletana.':'Steen of staal minstens 45 minuten voorverwarmen.']);
  steps.push([E,'Eerste pizza erin',s[st.oven]]);steps.sort((a,b)=>a[0]-b[0]);
  st.now=st.now&&st.pinS;const nx=steps.findIndex(x=>+x[0]>=Date.now()-6e5);
  $('steps').innerHTML=steps.map((x,i)=>`<li><time>${tm(x[0])}</time><span class="d">${day(x[0])}</span><div class="tx"><b>${esc(x[1])}${i===nx?'<span class="badge">volgende</span>':''}</b><p>${esc(x[2])}</p></div></li>`).join('');
- lastText=[`${s.n}: ${st.count} × ${st.ball} g`,...rows.map(x=>`${x[0]}: ${g(x[1],x[2])} g`),'',...steps.map(x=>`${day(x[0])} ${tm(x[0])}  ${x[1]}`)].join('\n');
+ lastText=[`${s.n}: ${st.count} × ${st.ball} g`,...(BG?['Biga:',...bigaRows.map(x=>`  ${x[0]}: ${g(x[1],x[2])} g`),'Hoofddeeg:']:[]),...rows.map(x=>`${x[0]}: ${g(x[1],x[2])} g`),'',...steps.map(x=>`${day(x[0])} ${tm(x[0])}  ${x[1]}`)].join('\n');
  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
 }
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.matches('.chip'))return load(b.dataset.k);
+ if(b.dataset.t){resolve();st.room=+b.dataset.t;return render()}
  if(b.closest('#yts')){st.yt=b.dataset.y;return render()}
+ if(b.closest('#meth')){resolve();const m=b.dataset.m;if(m!==st.method){st.method=m;const sd=STY[st.style];if(m==='biga'){st.bulk=.75;st.proof=5;st.water=30;if(st.oil===0)st.oil=1.5;if(!(st.pinS&&st.pinE))st.cold=24}else{st.bulk=sd.bulk;st.proof=sd.proof;st.water=15;st.oil=sd.oil}}return render()}
  if(b.id==='nowBtn'){setStart(nowQ(),true);return render()}
  if(b.dataset.cold){resolve();st.cold=+b.dataset.cold;return render()}
  if(b.dataset.fix){resolve();{const F=flourInfo();st.cold=coldAt(budget(F.w,F.max).max,st)}st.pinE=true;st.pinS=false;st.both=false;return render()}
@@ -430,8 +479,10 @@ document.addEventListener('click',e=>{
 $('coldR').addEventListener('input',()=>{resolve();st.cold=parseFloat($('coldR').value);render()});
 ['pinS','pinE'].forEach(id=>$(id).addEventListener('change',()=>{resolve();st[id]=$(id).checked;if(!st.pinS&&!st.pinE)st[id==='pinS'?'pinE':'pinS']=true;st.both=st.pinS&&st.pinE;render()}));
 $('hyd').addEventListener('input',()=>{st.hyd=+$('hyd').value;render()});
+['bigaPct','bigaHyd'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=+$(n).value;render()}));
 ['water','mix'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=+$(n).value;render()}));
 ['f1','f2'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=$(n).value;render()}));
+$('tblB').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;c.checked?CHK.add(c.dataset.k):CHK.delete(c.dataset.k);c.closest('tr').classList.toggle('done',c.checked)});
 $('tbl').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;c.checked?CHK.add(c.dataset.k):CHK.delete(c.dataset.k);c.closest('tr').classList.toggle('done',c.checked)});
 nums.forEach(n=>$(n).addEventListener('input',()=>{const v=parseFloat($(n).value);if(!isNaN(v)){st[n]=v;render()}}));
 sels.forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=$(n).value;if(n==='pre'){st.proof=st.pre==='1'?Math.min(st.proof,3):Math.max(st.proof,4.5)}render()}));
