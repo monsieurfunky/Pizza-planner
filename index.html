@@ -189,6 +189,7 @@ footer{padding:16px max(5vw,16px) 32px;color:var(--mute);font-size:13px;max-widt
     <div class="slh"><label for="water">Watertemperatuur</label><output id="waterV"></output></div>
     <input id="water" type="range" min="2" max="35" step="1" class="red">
     <div class="pills" id="yts" style="margin-top:8px"><button class="pill" type="button" data-y="fresh">Verse gist</button><button class="pill" type="button" data-y="idy">Instant droog</button></div>
+    <div class="box" style="margin-top:10px"><div class="rowh"><div class="t"><b>Eigen hoeveelheid gist</b><small id="ownT">Leeg laten: de planner rekent de gist uit</small></div><input id="ownY" type="text" inputmode="decimal" autocomplete="off" placeholder="auto" style="width:6.5em;font:16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--edge);border-radius:9px;background:var(--bg);color:var(--ink);min-height:44px"></div></div>
     <div id="bigaBox">
       <div class="slh"><label for="bigaPct">Biga: deel van het meel</label><output id="bigaPctV"></output></div>
       <input id="bigaPct" type="range" min="20" max="80" step="10">
@@ -279,7 +280,7 @@ const KEY='pizzadeeg-v8',MIX=.25,EXT=4,Q=15*6e4;
 const $=id=>document.getElementById(id);
 const nums=['fridge','salt','oil','sugar','waste','cal'],sels=['mixer','oven','pre'];
 const rq=t=>Math.ceil(t/Q)*Q;
-const DEF={method:'direct',bigaPct:50,bigaHyd:55,style:'nap',count:3,ball:250,waste:3,hyd:64,salt:3,oil:0,sugar:0,yt:'idy',bulk:1,cold:24,proof:3,pre:'1',room:20,fridge:4,ddt:22,mixer:'9',f1:'pizzeria',f2:'geen',mix:70,water:15,oven:'arc',cal:0,now:true,start:0,end:0,pinS:true,pinE:false,both:false};
+const DEF={ownY:0,method:'direct',bigaPct:50,bigaHyd:55,style:'nap',count:3,ball:250,waste:3,hyd:64,salt:3,oil:0,sugar:0,yt:'idy',bulk:1,cold:24,proof:3,pre:'1',room:20,fridge:4,ddt:22,mixer:'9',f1:'pizzeria',f2:'geen',mix:70,water:15,oven:'arc',cal:0,now:true,start:0,end:0,pinS:true,pinE:false,both:false};
 let st={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st={...DEF,...s};if(!STY[st.style])st.style='nap';if(!MEEL[st.f1])st.f1='pizzeria';if(st.f2!=='geen'&&!MEEL[st.f2])st.f2='geen'}}catch(e){}
 if(!st.now&&st.start<Date.now()-36e5)st.now=true;
@@ -330,7 +331,9 @@ const BUD={};function budget(w,m){const key=w+'/'+m;if(BUD[key])return BUD[key];
 function coldAt(target,o){for(let c=0;c<=120;c+=.5){if(sim({...o,cold:c}).D>=target)return c}return 120}
 const LO=.88,HI=1.18,ZMIN=.55,ZOK=.85;
 function zone(s,o){const W=MIX+o.bulk+o.cold+o.proof,minT=MIX+o.bulk+o.cold+(o.pre==='1'?1.5:3.5);let a=null,b=null;for(const p of s.pts){if(a===null&&p[1]>=LO*s.H&&p[0]>=minT)a=p[0];if(b===null&&p[1]>=HI*s.H)b=p[0]}return{a:a??W,b:b??W+EXT}}
-const fresh=H=>Math.min(4,Math.max(.02,16.1*Math.pow(Math.max(H,.5),-1.67)*(1+(st.cal||0)/100)));
+// biga: calibrated on a real bake (1,25 g, 5 balls, 19,5 °C: ready after about 4 h); cold biga start needs more yeast than the model alone gives
+const BIGAK=1.4,yk=()=>(1+(st.cal||0)/100)*(isB(st)?BIGAK:1);
+const fresh=H=>Math.min(4,Math.max(.02,16.1*Math.pow(Math.max(H,.5),-1.67)*yk()));
 const dough=()=>st.count*st.ball*(1+st.waste/100);
 
 $('chips').innerHTML=Object.entries(STY).map(([k,v])=>`<button class="chip" type="button" data-k="${k}">${v.n}</button>`).join('');
@@ -354,6 +357,14 @@ function render(){
  $('flourInfo').textContent=`${(MEEL[st.f1].est||MEEL[st.f2]?.est)?'Supermarktbloem vermeldt geen W-waarde; ik reken met ongeveer W 200 (10 à 11% eiwit) en zelf ingeschat maximaal ongeveer 24 uur met koelkast. ':''}Samen ongeveer W ${F.w}. Bij een normaal schema (koelkast op 4 °C) kan dat tot ongeveer ${g(F.max,F.max%1?1:0)} uur.`;
  document.querySelectorAll('#yts .pill').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===st.yt));
  drawPizza(s);
+ let ownInfo=null;
+ if(st.ownY>0){resolve();
+  const fl=dough()/(1+(st.hyd+st.salt+st.oil+st.sugar)/100),yp0=st.ownY/fl*100,fr0=st.yt==='fresh'?yp0:yp0*3;
+  const Hneed=Math.pow(16.1*yk()/fr0,1/1.67);
+  const lim=isB(st)?[1,7]:[1,5];let best=st.proof,bd=1e9;
+  for(let p=lim[0];p<=lim[1]+1e-9;p+=.25){const d=Math.abs(sim({...st,proof:p}).H-Hneed);if(d<bd){bd=d;best=p}}
+  const hb=sim({...st,proof:best}).H;st.proof=best;ownInfo={p:best,low:best<=lim[0]&&hb>Hneed*1.05,high:best>=lim[1]&&hb<Hneed*.95};
+ }
  const [S0,E0]=resolve(),S=new Date(S0),E=new Date(E0),W=total(),both=st.pinS&&st.pinE;
  $('pinS').checked=st.pinS;$('pinE').checked=st.pinE;$('boxS').classList.toggle('pinned',st.pinS);$('boxE').classList.toggle('pinned',st.pinE);
  $('coldR').disabled=both;document.querySelectorAll('[data-a="cold"]').forEach(b=>b.disabled=both);
@@ -388,15 +399,20 @@ function render(){
  $('laneL').innerHTML=`<span>jong</span><span>ideaal</span><span>lang</span><span>te lang</span>`;}
  $('laneMax').textContent=`Rijping van de gluten voor ${F.name}. Warme uren tellen zwaarder dan koude.`;
  // dough
- const o={...st},fp=fresh(R.H),yp=st.yt==='fresh'?fp:fp/3;
- const flour=dough()/(1+(st.hyd+st.salt+st.oil+st.sugar+yp)/100),yg=flour*yp/100;
+ const o={...st},fp0=fresh(R.H),yp0=st.yt==='fresh'?fp0:fp0/3;
+ const flour=dough()/(1+(st.hyd+st.salt+st.oil+st.sugar+yp0)/100);
+ const yg=st.ownY>0?st.ownY:flour*yp0/100,yp=yg/flour*100,fp=st.yt==='fresh'?yp:yp*3;
+ if(document.activeElement!==$('ownY'))$('ownY').value=st.ownY>0?String(st.ownY).replace('.',','):'';
+ $('ownT').textContent=st.ownY>0?`De planner past de rijstijd van de bollen aan: ${dur(st.proof)}. Berekend zou zijn: ${g(flour*yp0/100,2)} g.`:'Leeg laten: de planner rekent de gist uit. Vul in wat je gebruikt, dan past hij de rijstijd aan.';
  const ddt=ddtOf(st),wt=st.water;
  $('waterV').innerHTML=`${st.water} °C <small>deeg na kneden ongeveer ${g(ddt)} °C</small>`;
  const Z=zone(R,o),za=new Date(+S+Z.a*36e5),zb=new Date(+S+Z.b*36e5);
- $('figs').innerHTML=[['Gist',`${g(yg,yg<1?2:1)} g`,`${st.yt==='fresh'?'verse gist':'instant droog'}, keuken ${g(st.room,1)} °C`,''],['Deeg na kneden',`${g(ddt)} °C`,`water van ${st.water} °C`,''],['Bakken kan',`${tm(za)} tot ${tm(zb)}`,day(za),'ok']]
+ $('figs').innerHTML=[['Gist',`${g(yg,yg<1?2:1)} g`,`${st.ownY>0?'eigen, ':''}${st.yt==='fresh'?'verse gist':'instant droog'}, keuken ${g(st.room,1)} °C`,''],['Deeg na kneden',`${g(ddt)} °C`,`water van ${st.water} °C`,''],['Bakken kan',`${tm(za)} tot ${tm(zb)}`,day(za),'ok']]
   .map(x=>`<div class="${x[3]}"><div class="k">${x[0]}</div><div class="v">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('');
  // hints
  const h=[];
+ if(ownInfo&&ownInfo.low)h.push(['bad',`${g(st.ownY,2)} g gist is veel voor dit schema: zelfs met ${dur(ownInfo.p)} rijzen zijn de bollen waarschijnlijk te vroeg klaar. Gebruik minder gist of zet de bollen in de koelkast.`]);
+ if(ownInfo&&ownInfo.high)h.push(['bad',`${g(st.ownY,2)} g gist is weinig voor dit schema: ook na ${dur(ownInfo.p)} zijn de bollen waarschijnlijk nog niet klaar. Gebruik meer gist of een langere koelkasttijd.`]);
  if(both&&(E0-S0)/36e5<MIX+st.bulk+st.proof)h.push(['bad','Er zit te weinig tijd tussen begin en bakken voor de tijd buiten de koelkast.']);
  if(R.D>B.max){const fixS=new Date(rq(+E-(MIX+st.bulk+cMax+st.proof)*36e5));h.push(['bad',`Te lang voor ${F.name}: de gluten breken te ver af. Kort de koelkasttijd in tot ${dur(cMax)}, zet je koelkast kouder, kort de tijd buiten de koelkast in of meng sterker meel bij.`,+fixS])}
  else if(load>ZOK)h.push(['',`Aan de lange kant voor ${F.name}. Het kan, maar werk voorzichtig bij opbollen en strekken.`]);
@@ -479,6 +495,7 @@ document.addEventListener('click',e=>{
 });
 $('coldR').addEventListener('input',()=>{resolve();st.cold=parseFloat($('coldR').value);render()});
 ['pinS','pinE'].forEach(id=>$(id).addEventListener('change',()=>{resolve();st[id]=$(id).checked;if(!st.pinS&&!st.pinE)st[id==='pinS'?'pinE':'pinS']=true;st.both=st.pinS&&st.pinE;render()}));
+$('ownY').addEventListener('input',()=>{const v=parseFloat(String($('ownY').value).replace(',','.'));resolve();const was=st.ownY;st.ownY=isNaN(v)||v<=0?0:Math.min(50,v);if(was>0&&!st.ownY)st.proof=isB(st)?5:STY[st.style].proof;render()});
 $('hyd').addEventListener('input',()=>{st.hyd=+$('hyd').value;render()});
 ['bigaPct','bigaHyd'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=+$(n).value;render()}));
 ['water','mix'].forEach(n=>$(n).addEventListener('input',()=>{resolve();st[n]=+$(n).value;render()}));
